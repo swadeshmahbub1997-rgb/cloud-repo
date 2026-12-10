@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="swagent.css">
+<script src="swagent-engine.js"></script><script src="swagent-copy.js"></script>
+<script src="config.js"></script></head>
+<body>
+<script>
+// Measures every ad in the batch so the render script can screenshot each at its exact size.
+// Also writes the ad text so the batch ships with a copy sheet.
+const O=window.SWAGENT_OPTS||{}, out={}, strip=s=>String(s).replace(/<[^>]+>/g,'');
+SwagentCopy.buildAds(O.count||50,O).forEach(a=>{
+  const box=document.createElement('div'); box.style.cssText='position:absolute;left:0;top:0;width:'+Swagent.SIZES[a.format][0]+'px';
+  box.innerHTML=Swagent.renderAd(a); document.body.appendChild(box);
+  const hl=a.format==='carousel'?a.cards.map(c=>strip(c.title+': '+c.cap.replace(/<br>/g,' '))).join(' | '):a.format==='offer'?strip(a.offerLine):a.footHl;
+  out[a.id]={w:Math.ceil(box.firstElementChild.offsetWidth),h:Math.ceil(box.firstElementChild.offsetHeight),format:a.format,theme:a.theme,visual:a.visual,niche:a.niche,
+    primary:strip(a.body)+(a.format==='carousel'?' '+strip(a.body2):''),headline:hl,imageText:strip(a.hookS+' '+a.hookB),button:a.cta,link:'https://www.'+a.url};
+  box.remove();
+});
+const pre=document.createElement('pre'); pre.id='sizes'; pre.textContent=JSON.stringify(out); document.body.appendChild(pre);
+</script>
+</body></html>

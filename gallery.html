@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Swagent ad gallery</title>
+<link rel="stylesheet" href="swagent.css">
+<script src="swagent-engine.js"></script><script src="swagent-copy.js"></script><script src="config.js"></script>
+<style>
+body{background:#F4F1FA;padding:28px 32px 80px}
+.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font:900 30px 'Segoe UI Black';letter-spacing:-.03em;background:linear-gradient(120deg,#6A3DF0,#E8247C 50%,#FF7A1A);-webkit-background-clip:text;color:transparent}
+.top .hint{color:#5b5670;font-size:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button,.bar button{border:1px solid #d9d3ea;background:#fff;border-radius:999px;padding:7px 14px;font:600 13px 'Segoe UI';cursor:pointer;color:#2a2440}
+.filters button.on{background:#1A1033;color:#fff;border-color:#1A1033}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;align-items:start}
+.tile{background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 10px rgba(26,16,51,.08);cursor:pointer;border:3px solid transparent;transition:.15s}
+.tile:hover{box-shadow:0 8px 24px rgba(26,16,51,.16)}
+.tile.picked{border-color:#E8247C}
+.frame{overflow:hidden;border-radius:8px;border:1px solid #eee;position:relative}
+.frame>.ad{transform-origin:0 0;pointer-events:none}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:#5b5670;gap:6px}
+.meta b{font:900 15px 'Segoe UI Black';color:#1A1033}
+.tag{background:#F1ECFF;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.heart{font-size:18px;color:#ccc}.picked .heart{color:#E8247C}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#1A1033;color:#fff;padding:12px 32px;display:flex;align-items:center;gap:14px;font-size:14px}
+.bar button{background:#E8247C;border:none;color:#fff}
+.bar code{background:rgba(255,255,255,.12);padding:3px 8px;border-radius:6px}
+</style></head>
+<body>
+<div class="top"><h1>Swagent ad gallery</h1><span class="hint">Click an ad to pick it ♥. Your picks are saved in this browser.</span></div>
+<div class="top filters" id="filters"></div>
+<div class="grid" id="grid"></div>
+<div class="bar"><span id="count">0 picked</span><code id="ids">—</code><button id="copy">Copy picked numbers</button><button id="clear" style="background:#3a3256">Clear</button></div>
+<script>
+const O=window.SWAGENT_OPTS||{}, ADS=SwagentCopy.buildAds(O.count||50,O), W=250-20;
+let picks=new Set(JSON.parse(localStorage.getItem('swagent-picks-'+(O.name||'batch'))||'[]')), filter='all';
+const grid=document.getElementById('grid');
+function draw(){
+  grid.innerHTML='';
+  ADS.filter(a=>filter==='all'||a.format===filter||(filter==='picked'&&picks.has(a.id))).forEach(a=>{
+    const [w,h]=Swagent.SIZES[a.format], s=W/w, t=document.createElement('div');
+    t.className='tile'+(picks.has(a.id)?' picked':'');
+    t.innerHTML=`<div class="frame" style="width:${W}px;height:${h*s}px">${Swagent.renderAd(a)}</div>
+      <div class="meta"><b>#${String(a.id).padStart(2,'0')}</b><span class="tag">${a.format}</span><span class="tag">${Swagent.THEMES[a.theme].name}</span><span class="tag">${a.cta}</span><span class="heart">♥</span></div>`;
+    t.querySelector('.ad').style.transform=`scale(${s})`;
+    t.onclick=()=>{picks.has(a.id)?picks.delete(a.id):picks.add(a.id);save();t.classList.toggle('picked');};
+    grid.appendChild(t);
+  });
+}
+function save(){localStorage.setItem('swagent-picks-'+(O.name||'batch'),JSON.stringify([...picks]));const l=[...picks].sort((x,y)=>x-y);
+  document.getElementById('count').textContent=l.length+' picked';document.getElementById('ids').textContent=l.length?l.map(n=>'#'+n).join(', '):'—';}
+const F=[['all','All '+ADS.length],['single','Single image'],['carousel','Carousel'],['offer','Offer card'],['picked','My picks']];
+document.getElementById('filters').innerHTML=F.map(([k,l])=>`<button data-k="${k}" class="${k==='all'?'on':''}">${l}</button>`).join('');
+document.getElementById('filters').onclick=e=>{const k=e.target.dataset.k;if(!k)return;filter=k;
+  document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));draw();};
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('ids').textContent);
+document.getElementById('clear').onclick=()=>{picks.clear();save();draw();};
+draw();save();
+</script>
+</body></html>

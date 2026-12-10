@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swagent Ad Studio</title>
+<meta name="claude:search" content="An ad generator for the Swagent influencer marketing brand. Choose formats, colour themes, visuals, niches and the offer, then generate dozens of Facebook-style sponsored ads at once. Heart the best ones to add them to a shared team picks list, copy the ad text, and download PNGs or a zip. Works like an ad creative studio or ad variation builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="swagent.css">
+<style>
+/* VOICE work tool for a marketing team, bright like the brand but tidy
+   IDEA an ad buyer's contact sheet: a light-table of creatives you mark up
+   PICTURE the live grid of generated ads itself, team picks pinned above it
+   COLOUR white ground, ink #1A1033, magenta #E8247C accent, brand gradient only in the wordmark
+   TYPE Segoe UI Black / Inter 900 display + Segoe UI / Inter text
+   LAYOUT controls column left, picks strip + ad grid right; phone: title, picks, grid, controls in a drawer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120B26);--panel:light-dark(#F6F2FF,#1D1438);--ink:light-dark(#1A1033,#F2EDFF);--muted:light-dark(#5B5670,#B9B0D6);--line:light-dark(#E4DDF5,#33295A);--acc:#E8247C;--chip:light-dark(#fff,#261B47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body.studio{margin:0;color:var(--ink);font:16px/1.5 "Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;padding:24px max(3vw,16px) 18px;border-bottom:1px solid var(--line)}
+.hd h1{margin:0;font:900 clamp(30px,4vw,44px)/1.05 "Segoe UI Black",Inter,sans-serif;letter-spacing:-.03em}
+.hd h1 .wm{background:linear-gradient(120deg,#6A3DF0,#E8247C 50%,#FF7A1A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hd p{margin:0;color:var(--muted);max-width:60ch}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start}
+aside{position:sticky;top:0;max-height:100vh;overflow:auto;padding:18px 18px 40px max(3vw,16px);background:var(--panel);border-right:1px solid var(--line)}
+main{padding:18px max(3vw,16px) 60px}
+.grp{margin-bottom:18px}
+.grp h3{margin:0 0 8px;font:700 14px "Segoe UI",Inter,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 13px "Segoe UI",Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips .sw{width:14px;height:14px;border-radius:50%;display:inline-block}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{display:block;font-size:13px;color:var(--muted)}
+label.f input{display:block;width:100%;margin-top:3px;font:16px "Segoe UI",Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.add{display:flex;gap:6px;margin-top:8px}.add input{flex:1;font:16px "Segoe UI",Inter,sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
+.sb{min-height:44px;border:none;border-radius:10px;padding:10px 16px;font:700 15px "Segoe UI",Inter,sans-serif;cursor:pointer;background:var(--acc);color:#fff}
+.sb.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.sb:focus-visible,.chips button:focus-visible,.t button:focus-visible{outline:3px solid #6A3DF0;outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.sec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin:8px 0 12px}
+.sec h2{margin:0;font:800 22px/1.1 "Segoe UI",Inter,sans-serif}
+.sec .n{color:var(--muted);font-size:14px}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin-bottom:22px}
+.strip .t{flex:0 0 220px;scroll-snap-align:start}
+.strip .empty{color:var(--muted);padding:20px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-items:start}
+.t{background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:10px}
+.t.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.fr{overflow:hidden;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:zoom-in}
+.fr>.ad{transform-origin:0 0;pointer-events:none}
+.mt{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;font-size:12px}
+.mt b{font:900 14px "Segoe UI Black",Inter,sans-serif;margin-right:4px}
+.mt span{background:var(--panel);border-radius:6px;padding:1px 6px;color:var(--muted)}
+.t .tb{display:flex;gap:6px}
+.t .tb button{flex:1;min-height:36px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:600 13px "Segoe UI",Inter,sans-serif;cursor:pointer}
+.t .tb button.hp[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+dialog{border:none;border-radius:16px;padding:16px;max-width:min(760px,94vw);max-height:92vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(18,11,38,.6)}
+dialog .box{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.drawer{display:none}
+@media(max-width:820px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  aside{position:static;max-height:none;border-right:none;border-top:1px solid var(--line);padding:18px 16px 40px;order:2}
+  main{order:1}
+  .drawer{display:inline-flex}
+}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+<script src="swagent-engine.js"></script><script src="swagent-copy.js"></script>
+</head>
+<body class="studio">
+<header class="hd">
+  <h1><span class="wm">Swagent.</span> ad studio</h1>
+  <p>Pick formats, colours, visuals and the offer, then generate. Heart the best ads to add them to the team picks, then copy their text or download PNGs.</p>
+</header>
+<div class="layout">
+<aside id="ctl">
+  <div class="grp"><h3>Formats</h3><div class="chips" id="c-formats"></div></div>
+  <div class="grp"><h3>Colour themes</h3><div class="chips" id="c-themes"></div></div>
+  <div class="grp"><h3>Visuals <span style="font-weight:400;color:var(--muted)">(single image and offer card)</span></h3><div class="chips" id="c-visuals"></div></div>
+  <div class="grp"><h3>Client niches</h3><div class="chips" id="c-niches"></div>
+    <form class="add" id="addNiche"><input id="nicheIn" placeholder="Add a niche, e.g. jewellery" maxlength="30"><button class="sb ghost" style="min-height:38px;padding:6px 12px">Add</button></form></div>
+  <div class="grp"><h3>Offer</h3>
+    <div class="row"><label class="f">Discount %<input id="o-off" type="number" min="1" max="90" value="20"></label>
+      <label class="f">Views target (lakh)<input id="o-lakh" type="number" min="1" max="99" step="0.5" value="5"></label></div>
+    <div class="row" style="margin-top:8px"><label class="f">Promo code<input id="o-code" value="SWAGENT20" maxlength="20"></label>
+      <label class="f">Offer valid till<input id="o-valid" value="31 December 2026" maxlength="30"></label></div>
+    <label class="f" style="margin-top:8px">Website<input id="o-domain" value="swagent.com" maxlength="60"></label>
+  </div>
+  <div class="grp"><h3>How many ads: <span id="countV">50</span></h3><input id="count" type="range" min="10" max="100" step="5" value="50"></div>
+  <div class="acts"><button class="sb" id="gen">Generate new batch</button><button class="sb ghost" id="preset">Reset to our picks’ style</button></div>
+</aside>
+<main>
+  <div class="sec"><h2>Team picks</h2><span class="n" id="pickNote">Loading…</span>
+    <div class="acts"><button class="sb ghost drawer" id="toCtl">Settings</button><button class="sb ghost" id="copyPicks">Copy all picks’ text</button><button class="sb" id="zipPicks">Download picks (.zip)</button></div></div>
+  <div class="strip" id="picks"></div>
+  <div class="sec"><h2 id="batchT">Batch 1</h2><span class="n" id="batchN"></span></div>
+  <div class="grid" id="grid"></div>
+</main>
+</div>
+<dialog id="dlg"><div class="dh"><b id="dlgT"></b><div class="acts"><button class="sb ghost" id="dlgCopy">Copy text</button><button class="sb" id="dlgPng">Download PNG</button><button class="sb ghost" id="dlgX">Close</button></div></div><div class="box" id="dlgBox"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const SC=window.SwagentCopy, SG=window.Swagent, $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s??'').replace(/[<>&"'{}]/g,'').trim();
+const FMT_L={single:'Single image',carousel:'Carousel',offer:'Offer card'};
+const VIS_L={network:'Creator network',grid:'Creator crowd',growth:'Growth chart',bignum:'Big number',phone:'Phone post',versus:'1 star vs many',camera:'Brand shoot',kpi:'KPI labels'};
+const PICK_STYLE={formats:SC.FORMATS.slice(),themes:SC.THEMES.slice(),visuals:['network','kpi','bignum','versus','grid','camera'],niches:SC.BANK.niches.slice(),
+  offer:{off:20,lakh:5,code:'SWAGENT20',validTill:'31 December 2026',domain:'swagent.com'},count:50,batch:0};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let st=Object.assign(JSON.parse(JSON.stringify(PICK_STYLE)),store.get('swagent-studio',{}));
+let picks=new Map(), db=null, dl=null, current=[];
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ---- recipes: an ad is stored as the settings + its index, then rebuilt (never stored as HTML) ---- */
+function safeOpts(o){o=o||{};const pickIn=(a,all)=>(Array.isArray(a)?a:[]).filter(x=>all.includes(x));
+  const of=o.offer||{};
+  return {formats:pickIn(o.formats,SC.FORMATS),themes:pickIn(o.themes,SC.THEMES),visuals:pickIn(o.visuals,SC.VISUALS),
+    niches:(Array.isArray(o.niches)?o.niches:[]).map(clean).filter(Boolean).slice(0,40),
+    offer:{off:Math.min(90,Math.max(1,parseInt(of.off)||20)),lakh:Math.min(99,Math.max(.5,parseFloat(of.lakh)||5)),
+      code:clean(of.code).slice(0,20)||'SWAGENT20',validTill:clean(of.validTill).slice(0,30)||'31 December 2026',domain:clean(of.domain).replace(/\s/g,'').slice(0,60)||'swagent.com'}};}
+function fromRecipe(r){const i=Math.max(0,parseInt(r.i)||0);const a=SC.buildAds(1,Object.assign(safeOpts(r.opts),{batch:i}))[0];return a;}
+function recipeKey(r){const s=JSON.stringify(r);let h=5381;for(let k=0;k<s.length;k++)h=(h*33^s.charCodeAt(k))>>>0;return 'ad-'+h.toString(36);}
+function optsNow(){return safeOpts({formats:st.formats,themes:st.themes,visuals:st.visuals,niches:st.niches,offer:st.offer});}
+
+/* ---- tiles ---- */
+function tile(a,recipe,where){
+  const key=recipeKey(recipe), on=picks.has(key), t=document.createElement('div');
+  t.className='t'+(on&&where==='grid'?' on':'');
+  t.innerHTML=`<div class="fr">${SG.renderAd(a)}</div>
+    <div class="mt"><b>#${a.id}</b><span>${FMT_L[a.format]}</span><span>${esc(SG.THEMES[a.theme].name)}</span><span>${esc(a.niche)}</span></div>
+    <div class="tb"><button class="hp" aria-pressed="${on}" title="Add to team picks">${on?'♥ Picked':'♡ Pick'}</button><button class="cp">Copy text</button><button class="dp">PNG</button></div>`;
+  t._a=a;t._r=recipe;t._k=key;
+  t.querySelector('.fr').onclick=()=>openDlg(a);
+  t.querySelector('.hp').onclick=()=>togglePick(recipe);
+  t.querySelector('.cp').onclick=()=>copyText([a]);
+  t.querySelector('.dp').onclick=()=>savePng(a);
+  return t;
+}
+function fit(t){const fr=t.querySelector('.fr'),ad=fr.firstElementChild;const w=fr.clientWidth;if(!w)return;
+  const s=w/ad.offsetWidth;ad.style.transform=`scale(${s})`;fr.style.height=(ad.offsetHeight*s)+'px';}
+const fitAll=()=>document.querySelectorAll('.t').forEach(fit);
+const ro=new ResizeObserver(fitAll);
+
+function drawGrid(){
+  const o=optsNow();current=SC.buildAds(st.count,Object.assign({batch:st.batch},o));
+  const g=$('grid');g.innerHTML='';
+  current.forEach(a=>g.appendChild(tile(a,{i:a.id-1,opts:o},'grid')));
+  $('batchT').textContent='Batch '+(st.batch+1);$('batchN').textContent=current.length+' ads';fitAll();
+}
+function drawPicks(){
+  const p=$('picks');p.innerHTML='';
+  const list=[...picks.values()].sort((x,y)=>(x.at||0)-(y.at||0));
+  if(!list.length)p.innerHTML='<div class="empty">No picks yet. Press ♡ Pick on any ad below.</div>';
+  list.forEach(v=>{try{p.appendChild(tile(fromRecipe(v.r),v.r,'strip'))}catch(e){}});
+  $('pickNote').textContent=list.length+' saved'+(db?' · shared with everyone who opens this page':' · saved in this browser only');
+  fitAll();
+  document.querySelectorAll('#grid .t').forEach(t=>{const on=picks.has(t._k);t.classList.toggle('on',on);const b=t.querySelector('.hp');b.setAttribute('aria-pressed',on);b.textContent=on?'♥ Picked':'♡ Pick';});
+}
+
+/* ---- picks: shared through db when available, else this browser ---- */
+async function togglePick(r){
+  const k=recipeKey(r);
+  if(picks.has(k)){picks.delete(k);if(db){try{await db.doc('picks/'+k).delete()}catch(e){toast('Could not remove the pick')}}}
+  else{const v={r,at:Date.now()};picks.set(k,v);if(db){try{await db.doc('picks/'+k).set(v)}catch(e){toast('Could not save the pick')}}}
+  if(!db)store.set('swagent-picks',[...picks.values()]);
+  drawPicks();
+}
+function loadLocalPicks(){picks=new Map(store.get('swagent-picks',[]).filter(v=>v&&v.r).map(v=>[recipeKey(v.r),v]));drawPicks();}
+
+/* ---- copy + export ---- */
+function adText(a){
+  const hl=a.format==='carousel'?a.cards.map(c=>c.title+': '+c.cap.replace(/<br>/g,' ')).join(' | '):a.format==='offer'?a.offerLine:a.footHl;
+  const strip=s=>String(s).replace(/<[^>]+>/g,'');
+  return [`#${a.id} · ${FMT_L[a.format]} · ${SG.THEMES[a.theme].name}`,'Primary text: '+strip(a.body)+(a.format==='carousel'?' '+strip(a.body2):''),
+    'Headline: '+strip(hl),'Image text: '+strip(a.hookS+' '+a.hookB),'Button: '+a.cta,'Link: https://www.'+a.url].join('\n');
+}
+async function copyText(list){try{await navigator.clipboard.writeText(list.map(adText).join('\n\n'));toast('Ad text copied')}catch(e){toast('Copy was blocked by the browser')}}
+async function toBlob(a){
+  const hold=document.createElement('div');hold.style.cssText='position:fixed;left:-12000px;top:0;background:#fff';
+  hold.innerHTML=SG.renderAd(a);document.body.appendChild(hold);
+  try{return await htmlToImage.toBlob(hold.firstElementChild,{pixelRatio:2,skipFonts:true,backgroundColor:'#ffffff'})}finally{hold.remove()}
+}
+const fname=a=>`swagent-${String(a.id).padStart(3,'0')}-${a.format}-${a.theme}.png`;
+async function savePng(a){
+  if(!dl){toast('Downloads are not available in this view');return}
+  try{const blob=await toBlob(a);await dl.save({filename:fname(a),data:blob});toast('PNG saved')}
+  catch(e){if(e&&e.code!=='declined')toast('Could not make the PNG')}
+}
+async function saveZip(){
+  if(!dl){toast('Downloads are not available in this view');return}
+  if(!picks.size){toast('No picks yet');return}
+  const z=new JSZip(),list=[...picks.values()];let n=0;
+  for(const v of list){const a=fromRecipe(v.r);try{z.file(fname(a),await toBlob(a));n++;$('zipPicks').textContent=`Rendering ${n}/${list.length}…`}catch(e){}}
+  z.file('ad-text.txt',list.map(v=>adText(fromRecipe(v.r))).join('\n\n'));
+  $('zipPicks').textContent='Download picks (.zip)';
+  try{await dl.save({filename:'swagent-team-picks.zip',data:await z.generateAsync({type:'blob'})});toast('Zip saved')}catch(e){if(e&&e.code!=='declined')toast('Could not save the zip')}
+}
+
+/* ---- enlarge ---- */
+let dlgAd=null;
+function openDlg(a){dlgAd=a;$('dlgT').textContent=`#${a.id} · ${FMT_L[a.format]} · ${SG.THEMES[a.theme].name}`;$('dlgBox').innerHTML=SG.renderAd(a);$('dlg').showModal();}
+$('dlgX').onclick=()=>$('dlg').close();$('dlgCopy').onclick=()=>copyText([dlgAd]);$('dlgPng').onclick=()=>savePng(dlgAd);
+
+/* ---- controls ---- */
+function chips(id,all,sel,label,sw){
+  const el=$(id);el.innerHTML=all.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}">${sw?`<span class="sw" style="background:${sw(v)}"></span>`:''}${esc(label(v))}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v,on=sel.includes(v);
+    if(on&&sel.length===1){toast('Keep at least one');return}
+    on?sel.splice(sel.indexOf(v),1):sel.push(v);b.setAttribute('aria-pressed',!on);save();};
+}
+function drawControls(){
+  chips('c-formats',SC.FORMATS,st.formats,v=>FMT_L[v]);
+  chips('c-themes',SC.THEMES,st.themes,v=>SG.THEMES[v].name,v=>SG.THEMES[v].grad);
+  chips('c-visuals',SC.VISUALS,st.visuals,v=>VIS_L[v]);
+  const allN=[...new Set(SC.BANK.niches.concat(st.niches))];chips('c-niches',allN,st.niches,v=>v);
+  $('o-off').value=st.offer.off;$('o-lakh').value=st.offer.lakh;$('o-code').value=st.offer.code;$('o-valid').value=st.offer.validTill;$('o-domain').value=st.offer.domain;
+  $('count').value=st.count;$('countV').textContent=st.count;
+}
+function save(){store.set('swagent-studio',st)}
+[['o-off','off'],['o-lakh','lakh'],['o-code','code'],['o-valid','validTill'],['o-domain','domain']].forEach(([id,k])=>$(id).addEventListener('input',e=>{st.offer[k]=e.target.value;save()}));
+$('count').oninput=e=>{st.count=+e.target.value;$('countV').textContent=st.count;save()};
+$('addNiche').onsubmit=e=>{e.preventDefault();const v=clean($('nicheIn').value).toLowerCase();if(!v)return;if(!st.niches.includes(v))st.niches.push(v);$('nicheIn').value='';save();drawControls();};
+$('gen').onclick=()=>{st.batch++;save();drawGrid();$('grid').scrollIntoView({behavior:'smooth',block:'start'});};
+$('preset').onclick=()=>{st=JSON.parse(JSON.stringify(PICK_STYLE));save();drawControls();drawGrid();toast('Back to the style of your picks')};
+$('toCtl').onclick=()=>$('ctl').scrollIntoView({behavior:'smooth'});
+$('copyPicks').onclick=()=>{if(!picks.size){toast('No picks yet');return}copyText([...picks.values()].map(v=>fromRecipe(v.r)))};
+$('zipPicks').onclick=saveZip;
+
+drawControls();drawGrid();loadLocalPicks();ro.observe($('grid'));ro.observe($('picks'));
+
+/* ---- light up shared picks and downloads when the platform offers them ---- */
+const use=window.claude&&window.claude.use;
+if(use){
+  use('downloads').then(d=>{dl=d}).catch(()=>{});
+  use('db').then(d=>{if(!d)return;db=d;let first=true;
+    db.collection('picks').onSnapshot(snap=>{
+      const m=new Map();snap.docs.forEach(doc=>{const v=doc.data();if(v&&v.r)m.set(doc.id,{r:v.r,at:v.at||0})});
+      picks=m;drawPicks();first=false;
+    },()=>{db=null;loadLocalPicks();});
+  }).catch(()=>{});
+}else{$('pickNote').textContent=picks.size+' saved · in this browser only';}
+}
+</script>
+</body></html>
