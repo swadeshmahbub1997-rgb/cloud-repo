@@ -1,0 +1,8 @@
+{
+  "name": "swagent-daily-ads",
+  "private": true,
+  "type": "module",
+  "description": "Swagent daily ad batch for the cloud scheduled task",
+  "scripts": { "batch": "node render.mjs" },
+  "dependencies": { "playwright": "^1.49.0" }
+}

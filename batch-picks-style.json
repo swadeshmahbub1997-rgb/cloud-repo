@@ -1,0 +1,10 @@
+{
+  "name": "picks-style",
+  "count": 50,
+  "batch": 0,
+  "formats": ["single", "carousel", "offer"],
+  "themes": ["sunset", "ocean", "candy", "midnight", "citrus", "tropical"],
+  "visuals": ["network", "kpi", "bignum", "versus", "grid", "camera"],
+  "niches": ["fashion", "food", "beauty", "tech", "real estate", "e-commerce", "education", "fitness", "restaurant", "lifestyle"],
+  "offer": { "off": 20, "lakh": 5, "code": "SWAGENT20", "validTill": "31 December 2026", "domain": "swagent.com" }
+}
